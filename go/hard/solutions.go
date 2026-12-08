@@ -23,6 +23,63 @@ Space Complexity: O()
 
 /*
 ============================================================
+882. Reachable Nodes In Subdivided Graph
+============================================================
+Time Complexity: O(n^2 + m), where m = len(edges)
+Space Complexity: O(n + m)
+*/
+func reachableNodes(edges [][]int, maxMoves int, n int) int {
+	graph := make([][][]int, n)
+	for _, edge := range edges {
+		u, v, w := edge[0], edge[1], edge[2]+1
+		graph[u] = append(graph[u], []int{v, w})
+		graph[v] = append(graph[v], []int{u, w})
+	}
+
+	minSteps := make([]int, n)
+	for i := range minSteps {
+		minSteps[i] = math.MaxInt
+	}
+	minSteps[0] = 0
+
+	visited := make([]bool, n)
+
+	for {
+		u := -1
+		for i, t := range minSteps {
+			if !visited[i] && t <= maxMoves && (u == -1 || t < minSteps[u]) {
+				u = i
+			}
+		}
+		if u == -1 {
+			break
+		}
+		visited[u] = true
+		for _, edge := range graph[u] {
+			v, w := edge[0], edge[1]
+			minSteps[v] = min(minSteps[v], minSteps[u]+w)
+		}
+	}
+
+	reachable := 0
+
+	for _, edge := range edges {
+		u, v, w := edge[0], edge[1], edge[2]
+		uSteps := max(0, maxMoves-minSteps[u])
+		vSteps := max(0, maxMoves-minSteps[v])
+		reachable += min(uSteps+vSteps, w)
+	}
+	for _, steps := range minSteps {
+		if steps <= maxMoves {
+			reachable++
+		}
+	}
+
+	return reachable
+}
+
+/*
+============================================================
 1425. Constrained Subsequence Sum
 ============================================================
 Time Complexity: O(n)
