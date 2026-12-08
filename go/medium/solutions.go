@@ -30,6 +30,64 @@ Space Complexity: O()
 
 /*
 ============================================================
+743. Network Delay Time
+============================================================
+Time Complexity: O(n * 2^n)
+Space Complexity: O(2^n)
+*/
+func networkDelayTime(times [][]int, n int, k int) int {
+	// 1 to n nodes, indexed 1
+	graph := make([][][]int, n+1)
+	for _, edge := range times {
+		graph[edge[0]] = append(graph[edge[0]], edge)
+	}
+
+	arrivalTimes := make([]int, n+1)
+	for i := range arrivalTimes {
+		arrivalTimes[i] = math.MaxInt
+	}
+	arrivalTimes[0] = 0
+
+	// {node, arrTime}
+	queue := [][]int{}
+	queue = append(queue, []int{k, 0})
+
+	for len(queue) > 0 {
+		currentNode, currentTime := queue[0][0], queue[0][1]
+		queue = queue[1:]
+
+		if (arrivalTimes[currentNode] < currentTime) {
+			continue
+		}
+
+		arrivalTimes[currentNode] = currentTime
+
+		for _, edge := range graph[currentNode] {
+			dst, delay := edge[1], edge[2]
+
+			if (arrivalTimes[dst] <= currentTime + delay) {
+				continue
+			}
+
+			queue = append(queue, []int{dst, currentTime + delay})
+		}
+	}
+
+	minTime := 0
+
+	for _, arrivalTime := range arrivalTimes {
+		minTime = max(minTime, arrivalTime)
+	}
+
+	if (minTime == math.MaxInt) {
+		return -1
+	}
+
+	return minTime
+}
+
+/*
+============================================================
 2762. Continuous Subarrays
 ============================================================
 Time Complexity: O(n)
