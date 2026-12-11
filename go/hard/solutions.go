@@ -23,6 +23,70 @@ Space Complexity: O()
 
 /*
 ============================================================
+924. Minimize Malware Spread
+============================================================
+Time Complexity: O(n^2)
+Space Complexity: O(n)
+*/
+func minMalwareSpread(graph [][]int, initial []int) int {
+	n := len(graph)
+	isIsolated, parentSlice := make([]bool, n), make([]int, n)
+	for i := range parentSlice {
+		parentSlice[i] = -1
+	}
+
+	for _, startNode := range initial {
+		if parentSlice[startNode] != -1 {
+			isIsolated[startNode] = false
+			isIsolated[parentSlice[startNode]] = false
+			continue
+		}
+
+		isIsolated[startNode] = true
+		seen := make([]bool, n)
+		seen[startNode] = true
+		queue := []int{startNode}
+
+		for len(queue) > 0 {
+			currentNode := queue[0]
+			queue = queue[1:]
+
+			parentSlice[currentNode] = startNode
+			
+			for i, v := range graph[currentNode] {
+				if v == 1 && !seen[i] {
+					queue = append(queue, i)
+					seen[i] = true
+				}
+			}
+		}
+	}
+
+	output, maxSpread := 0, -1
+	
+	for _, v := range initial {
+		spreadCount := 0
+		for _, w := range parentSlice {
+			if w == v {
+				spreadCount++
+			}
+		}
+
+		if !isIsolated[v] {
+			spreadCount = 0
+		}
+
+		if spreadCount > maxSpread || (spreadCount == maxSpread && v < output) {
+			output = v
+			maxSpread = spreadCount
+		}
+	}
+
+	return output
+}
+
+/*
+============================================================
 882. Reachable Nodes In Subdivided Graph
 ============================================================
 Time Complexity: O(n^2 + m), where m = len(edges)
