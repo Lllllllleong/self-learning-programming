@@ -30,6 +30,42 @@ Space Complexity: O()
 
 /*
 ============================================================
+1177. Can Make Palindrome from Substring
+============================================================
+Time Complexity: O(n + q), where q = len(queries)
+Space Complexity: O(n)
+*/
+func canMakePaliQueries(s string, queries [][]int) []bool {
+	n := len(s)
+	charDP := make([][]int, n+1)
+	charCount := make([]int, 26)
+	charDP[0] = slices.Clone(charCount)
+	
+	for i, r := range []rune(s) {
+		charCount[r-'a']++
+		charDP[i+1] = slices.Clone(charCount)
+	}
+
+	output := make([]bool, len(queries))
+
+	for i, query := range queries {
+		l, r, k := query[0], query[1], query[2]
+		oddCount := 0
+
+		for j := range 26 {
+			if (charDP[r+1][j] - charDP[l][j]) % 2 == 1 {
+				oddCount++
+			}
+		}
+
+		output[i] = oddCount/2 <= k
+	}
+
+	return output
+}
+
+/*
+============================================================
 743. Network Delay Time
 ============================================================
 Time Complexity: O(n * 2^n)
