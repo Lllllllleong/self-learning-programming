@@ -30,6 +30,49 @@ Space Complexity: O()
 
 /*
 ============================================================
+1466. Reorder Routes to Make All Paths Lead to the City Zero
+============================================================
+Time Complexity: O(n)
+Space Complexity: O(n)
+*/
+func minReorder(n int, connections [][]int) int {
+	toMap, fromMap, seen := make(map[int][]int), make(map[int][]int), make([]bool, n)
+	for _, connection := range connections {
+		a, b := connection[0], connection[1]
+		toMap[a] = append(toMap[a], b)
+		fromMap[b] = append(fromMap[b], a)
+	}
+
+	output := 0
+	queue := []int{0}
+	seen[0] = true
+
+	for len(queue) > 0 {
+		currentCity := queue[0]
+		queue = queue[1:]
+		seen[currentCity] = true
+		
+		for _, v := range toMap[currentCity] {
+			if !seen[v] {
+				queue = append(queue, v)				
+				seen[v] = true
+				output++
+			}
+		}
+
+		for _, v := range fromMap[currentCity] {
+			if !seen[v] {
+				queue = append(queue, v)				
+			}
+		}
+		
+	}
+
+	return output
+}
+
+/*
+============================================================
 1177. Can Make Palindrome from Substring
 ============================================================
 Time Complexity: O(n + q), where q = len(queries)
