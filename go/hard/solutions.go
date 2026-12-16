@@ -23,6 +23,48 @@ Space Complexity: O()
 
 /*
 ============================================================
+862. Shortest Subarray with Sum at Least K
+============================================================
+Time Complexity: O(n)
+Space Complexity: O(n)
+*/
+func shortestSubarray(nums []int, k int) int {
+	prefixSum := []int{0}
+	prefixSum = append(prefixSum, nums...)
+	for i := range prefixSum {
+		if i == 0 {
+			continue
+		}
+		prefixSum[i] += prefixSum[i-1]
+	}
+
+	output := math.MaxInt
+	dq := []int{}
+
+	for i, v := range nums {
+		if v > 0 {
+			dq = append(dq, i)
+		} else {
+			for len(dq) > 0 && (prefixSum[i+1] - prefixSum[dq[len(dq)-1]]) <= 0 {
+				dq = dq[:len(dq)-1]
+			}
+		}
+
+		for len(dq) > 0 && (prefixSum[i+1] - prefixSum[dq[0]]) >= k {
+			output = min(output, i - dq[0] + 1)
+			dq = dq[1:]
+		}
+	}
+
+	if output == math.MaxInt {
+		output = -1
+	}
+
+	return output
+}
+
+/*
+============================================================
 924. Minimize Malware Spread
 ============================================================
 Time Complexity: O(n^2)
