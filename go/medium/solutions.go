@@ -30,6 +30,37 @@ Space Complexity: O()
 
 /*
 ============================================================
+209. Minimum Size Subarray Sum
+============================================================
+Time Complexity: O(n)
+Space Complexity: O(1)
+*/
+func minSubArrayLen(target int, nums []int) int {
+	n, i, j, sum, output := len(nums), 0, 0, nums[0], math.MaxInt
+
+	for i < n {
+		for sum < target && (j+1) < n {
+			j++
+			sum += nums[j]
+		}
+
+		if (sum >= target) {
+			output = min(output, j - i + 1)
+		}
+
+		sum -= nums[i]
+		i++
+	}
+
+	if output == math.MaxInt {
+		output = 0
+	}
+
+	return output
+}
+
+/*
+============================================================
 1466. Reorder Routes to Make All Paths Lead to the City Zero
 ============================================================
 Time Complexity: O(n)
