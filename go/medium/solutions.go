@@ -30,6 +30,53 @@ Space Complexity: O()
 
 /*
 ============================================================
+2039. The Time When the Network Becomes Idle
+============================================================
+Time Complexity: O(n + m), where m = len(edges)
+Space Complexity: O(n + m)
+*/
+func networkBecomesIdle(edges [][]int, patience []int) int {
+	n := len(patience)
+	graph := make([][]int, n)
+	for _, edge := range edges {
+		u, v := edge[0], edge[1]
+		graph[u] = append(graph[u], v)
+		graph[v] = append(graph[v], u)
+	}
+
+	tts := make([]int, n)
+	for i := range tts {
+		tts[i] = -1
+	}
+	tts[0] = 0
+
+	queue := []int{0}
+	for len(queue) > 0 {
+		currentServer := queue[0]
+		queue = queue[1:]
+
+		for _, adjServer := range graph[currentServer] {
+			if tts[adjServer] != -1 {
+				continue
+			}
+
+			tts[adjServer] = tts[currentServer] + 1
+			queue = append(queue, adjServer)
+		}
+	}
+
+	output := 0
+	for server := 1; server < n; server++ {
+		roundTrip := tts[server] * 2
+		p := patience[server]
+		lastSend := ((roundTrip - 1) / p) * p
+		output = max(output, lastSend+roundTrip)
+	}
+	return output + 1
+}
+
+/*
+============================================================
 209. Minimum Size Subarray Sum
 ============================================================
 Time Complexity: O(n)
